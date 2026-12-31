@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vice Leaks</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Lobster&family=Karla:wght@400;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    body {
+      margin: 0;
+      background: #dff3f0;
+      color: #17324d;
+      font:
+        16px/1.45 Karla,
+        system-ui,
+        sans-serif;
+    }
+    header {
+      background: #ff4f8b;
+      color: #fff;
+      padding: 24px 16px;
+      text-align: center;
+    }
+    h1 {
+      margin: 0;
+      font:
+        400 3rem Lobster,
+        cursive;
+    }
+    main {
+      max-width: 520px;
+      margin: auto;
+      padding: 16px;
+    }
+    .m {
+      background: #fff;
+      border-radius: 16px 16px 16px 4px;
+      padding: 10px 14px;
+      margin: 8px 0;
+      overflow-wrap: anywhere;
+    }
+    .m b {
+      color: #c2185b;
+    }
+    .m small {
+      float: right;
+      opacity: 0.6;
+    }
+    button {
+      display: block;
+      margin: 16px auto;
+      padding: 10px 20px;
+      border: 0;
+      border-radius: 99px;
+      background: #17324d;
+      color: #fff;
+      font: inherit;
+      cursor: pointer;
+    }
+  </style>
+  <header>
+    <h1>Vice Leaks</h1>
+    <p>Lucia’s burner phone. Every message. You didn’t get it from us.</p>
+  </header>
+  <main>
+    <input
+      id="token"
+      placeholder="Team token"
+      aria-label="Team token"
+      style="width: 100%; box-sizing: border-box; padding: 10px; font: inherit"
+    />
+    <section style="margin: 12px 0; display: flex; gap: 8px">
+      <input
+        id="key"
+        placeholder="Vault key"
+        aria-label="Vault key"
+        style="flex: 1; min-width: 0; padding: 10px; font: inherit"
+      />
+      <button id="open" style="margin: 0">Open vault</button>
+    </section>
+    <p
+      id="result"
+      role="status"
+      style="overflow-wrap: anywhere; font-weight: 700"
+    ></p>
+    <div id="feed"></div>
+    <button id="more">Load more messages</button>
+  </main>
+  <script>
+    let cursor = null;
+    const token = document.getElementById("token");
+    try {
+      token.value = localStorage.getItem("token") || "";
+    } catch {}
+    const feed = document.getElementById("feed"),
+      more = document.getElementById("more");
+    const el = (tag, text) =>
+      Object.assign(document.createElement(tag), { textContent: text });
+    async function load() {
+      more.disabled = true;
+      try {
+        const res = await fetch(
+          "/api/messages" +
+            (cursor ? "?cursor=" + encodeURIComponent(cursor) : ""),
+          { headers: { "X-Team-Token": token.value.trim() } },
+        );
+        if (!res.ok) throw new Error(res.status);
+        const page = await res.json();
+        try {
+          localStorage.setItem("token", token.value.trim());
+        } catch {}
+        for (const m of page.messages) {
+          const d = el("div", "");
+          d.className = "m";
+          d.append(
+            el("small", new Date(m.ts).toLocaleString()),
+            el("b", m.from),
+            el("div", m.text),
+          );
+          feed.append(d);
+        }
+        cursor = page.next;
+        more.hidden = !cursor;
+        more.textContent = "Load more messages";
+      } catch (e) {
+        more.textContent =
+          e.message === "401"
+            ? "Enter your team token, then press here"
+            : "Couldn’t load. Wait a few seconds and try again";
+      }
+      more.disabled = false;
+    }
+    more.onclick = load;
+    document.getElementById("open").onclick = async () => {
+      const out = document.getElementById("result");
+      try {
+        const res = await fetch("/api/vault", {
+          method: "POST",
+          headers: { "X-Team-Token": token.value.trim() },
+          body: JSON.stringify({
+            key: document.getElementById("key").value.trim(),
+          }),
+        });
+        const data = await res.json();
+        out.textContent = data.flag || data.error;
+      } catch {
+        out.textContent = "Couldn’t reach the vault. Try again";
+      }
+    };
+    load();
+  </script>
+</html>
