@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "diamond-casino-heist",
+  "main": "src/index.js",
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "directory": "../frontend",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "diamond-casino-heist-db",
+      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+    }
+  ],
+  "vars": {
+    "START_BALANCE": "1000",
+    "REDEEM_AMOUNT": "500",
+    "PROMO_COOLDOWN_SECONDS": "15",
+    "RACE_DELAY_MS": "50"
+  }
+}
