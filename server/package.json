@@ -1,0 +1,21 @@
+{
+  "name": "diamond-casino-heist-worker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "",
+  "license": "ISC",
+  "author": "",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "dev": "wrangler dev --config wrangler.jsonc",
+    "deploy": "wrangler deploy --config wrangler.jsonc",
+    "db:create": "wrangler d1 create diamond-casino-heist-db",
+    "db:migrate:local": "wrangler d1 execute diamond-casino-heist-db --local --file=schema.sql --config wrangler.jsonc",
+    "db:migrate:remote": "wrangler d1 execute diamond-casino-heist-db --remote --file=schema.sql --config wrangler.jsonc",
+    "db:reset:local": "wrangler d1 execute diamond-casino-heist-db --local --command=\"DELETE FROM promo_codes; DELETE FROM users;\" --config wrangler.jsonc"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
