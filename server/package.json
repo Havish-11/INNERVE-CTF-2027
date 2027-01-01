@@ -2,11 +2,7 @@
   "name": "diamond-casino-heist-worker",
   "version": "1.0.0",
   "private": true,
-  "description": "",
-  "license": "ISC",
-  "author": "",
   "type": "module",
-  "main": "index.js",
   "scripts": {
     "dev": "wrangler dev --config wrangler.jsonc",
     "deploy": "wrangler deploy --config wrangler.jsonc",
@@ -17,5 +13,8 @@
   },
   "devDependencies": {
     "wrangler": "^4.0.0"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
   }
 }
