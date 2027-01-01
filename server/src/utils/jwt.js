@@ -1,10 +1,16 @@
 // Small HS256 JWT helper using the Web Crypto API available in Workers.
 // The intentionally weak default secret is part of this CTF challenge.
 function base64url(input) {
-  const bytes = typeof input === "string" ? new TextEncoder().encode(input) : new Uint8Array(input);
+  const bytes =
+    typeof input === "string"
+      ? new TextEncoder().encode(input)
+      : new Uint8Array(input);
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return btoa(binary)
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
 }
 
 function decodeBase64url(value) {
@@ -22,7 +28,7 @@ async function getHmacKey(secret) {
     new TextEncoder().encode(secret),
     { name: "HMAC", hash: "SHA-256" },
     false,
-    ["sign", "verify"]
+    ["sign", "verify"],
   );
 }
 
@@ -36,7 +42,11 @@ export async function signJWT(payload, secret, lifetimeSeconds = 6 * 60 * 60) {
   const message = `${headerPart}.${bodyPart}`;
 
   const key = await getHmacKey(secret);
-  const signature = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(message));
+  const signature = await crypto.subtle.sign(
+    "HMAC",
+    key,
+    new TextEncoder().encode(message),
+  );
   return `${message}.${base64url(signature)}`;
 }
 
@@ -49,12 +59,17 @@ export async function verifyJWT(token, secret) {
     const message = `${headerPart}.${bodyPart}`;
     const key = await getHmacKey(secret);
     const valid = await crypto.subtle.verify(
-      "HMAC", key, decodeBase64url(signaturePart), new TextEncoder().encode(message)
+      "HMAC",
+      key,
+      decodeBase64url(signaturePart),
+      new TextEncoder().encode(message),
     );
 
     if (!valid) return null;
 
-    const payload = JSON.parse(new TextDecoder().decode(decodeBase64url(bodyPart)));
+    const payload = JSON.parse(
+      new TextDecoder().decode(decodeBase64url(bodyPart)),
+    );
     const now = Math.floor(Date.now() / 1000);
     if (payload.exp && now > payload.exp) return null;
 
